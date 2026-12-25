@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Koğuş 7</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Üçüncü şahıs korku oyunu. Sisli bir kasabada, terk edilmiş bir hastanede uyanıyorsun.">
+<meta name="theme-color" content="#060b0e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Koğuş 7"><meta property="og:description" content="Terk edilmiş bir hastanede uyanıyorsun. Kapı zincirli."><meta property="og:image" content="https://batuhanmenderes-droid.github.io/kogus-7/resim/cikis.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23081216'/><path d='M9 8h14v3l-8 14h-4l8-13H9z' fill='%238ce8f0'/></svg>">
+<style>
+:root{color-scheme:dark;--ink:#e4ecec;--sol:#a3b1b3;--turk:#8cf0f8;--yer:#060b0e}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:var(--yer);color:var(--ink);font:17px/1.55 "Avenir Next",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+#giris{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:max(28px,env(safe-area-inset-top)) max(6vw,20px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(6vw,20px,env(safe-area-inset-left));background:linear-gradient(to top,#060b0e 8%,#060b0ecc 42%,#060b0e22 85%),url(resim/cikis.jpg) 60% 30%/cover no-repeat}
+h1{font-size:clamp(48px,11vw,104px);line-height:1;font-weight:600}
+p{max-width:34em}.ek{color:var(--sol);font-size:15px}
+.dugme{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button,a.b{font-family:inherit;font-size:18px;font-weight:600;line-height:1.2;min-height:54px;padding:14px 26px;border-radius:6px;border:1px solid #8cf0f866;background:#0b191dcc;color:var(--ink);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+.ana{background:var(--turk)!important;color:#052024!important;border-color:var(--turk)!important}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}a{color:var(--turk)}
+#cubuk{height:6px;max-width:420px;background:#ffffff26;border-radius:3px;overflow:hidden}#dolu{height:100%;width:0;background:var(--turk)}
+details{max-width:36em;color:var(--sol);font-size:15px}summary{cursor:pointer;color:var(--ink);min-height:32px}ol{padding-left:1.3em;margin-top:6px}
+#oyun{position:fixed;inset:0;background:#000;touch-action:none;overscroll-behavior:none}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cevir{position:absolute;inset:auto 0 0 0;padding:14px 20px max(18px,env(safe-area-inset-bottom));background:#060b0ee6;text-align:center;pointer-events:none}
+@media(orientation:landscape){#cevir{display:none}}
+@media(max-height:480px){h1{font-size:44px}#giris{gap:10px}}
+</style></head><body>
+<main id="giris"><h1>Koğuş 7</h1>
+<p>Yağmur sesine uyanıyorsun. Bileğindeki bantta bir numara var, adın yok. Çıkış kapısı zincirli.</p>
+<div id="durum" hidden><p id="yazi" class="ek" role="status"></p><div id="cubuk"><div id="dolu"></div></div></div>
+<div class="dugme"><a id="mac" class="b ana" hidden href="https://github.com/batuhanmenderes-droid/kogus-7/releases/latest/download/Kogus7-Mac.zip">Mac sürümünü indir</a><button id="oyna" class="ana">Oyna</button></div>
+<p id="not" class="ek"></p>
+<details id="macnot" hidden><summary>İndirdikten sonra ilk açılış</summary><ol><li>Zip dosyasına çift tıkla, çıkan Kogus7 uygulamasını aç.</li><li>macOS “doğrulanamadı” derse uyarıyı kapat.</li><li>Sistem Ayarları, Gizlilik ve Güvenlik bölümünde “Yine de Aç”a bas. Bir kez yapman yeterli.</li></ol></details>
+<p class="ek" id="tus"></p></main>
+<div id="oyun" hidden><canvas id="unity-canvas" tabindex="-1"></canvas><div id="cevir" hidden>Telefonu yan çevirirsen daha rahat oynarsın.</div></div>
+<script>
+const $=i=>document.getElementById(i),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),telefon=ios||android,mac=!telefon&&/Macintosh/.test(ua);
+const V='2',B='oyun/Build/web';let motor=null,yuk=null,istendi=false;
+const gl=!!document.createElement('canvas').getContext('webgl2');
+function yukle(){ if(yuk)return yuk; $('durum').hidden=false; $('yazi').textContent='Oyun yükleniyor…';
+  yuk=new Promise((ok,ret)=>{const s=document.createElement('script');s.src=B+'.loader.js?'+V;s.onload=ok;s.onerror=()=>ret(new Error('bağlantı kurulamadı'));document.head.append(s)}).then(()=>{ $('oyun').hidden=false; $('oyun').style.visibility='hidden';
+    return createUnityInstance($('unity-canvas'),{dataUrl:B+'.data.unityweb?'+V,frameworkUrl:B+'.framework.js.unityweb?'+V,codeUrl:B+'.wasm.unityweb?'+V,streamingAssetsUrl:'StreamingAssets',companyName:'Kogus7',productName:'Kogus7',productVersion:V,devicePixelRatio:Math.min(devicePixelRatio||1,telefon?2:1.5),showBanner:(m,t)=>{if(t==='error')hata(m)}},p=>{$('dolu').style.width=Math.round(p*100)+'%';$('yazi').textContent=p<.9?'Oyun yükleniyor, %'+Math.round(p*100):'Hastane hazırlanıyor…'})}).then(m=>{motor=m;istendi2=istendi;window.oyun=m;$('durum').hidden=true;$('oyna').disabled=false;$('oyna').textContent='Başla';if(istendi)ac();else m.Module.pauseMainLoop?.();return m});
+  yuk.catch(hata);return yuk }
+let basildi=false,istendi2=false;
+function hata(e){$('oyun').style.visibility='hidden';$('giris').hidden=false;$('durum').hidden=false;$('yazi').textContent='Oyun açılamadı: '+(e&&e.message||e)+'. Sayfayı yenileyip tekrar dene.'}
+function ac(){if(!istendi2){istendi2=true;motor.Module.resumeMainLoop?.()}$('giris').hidden=true;$('oyun').style.visibility='';$('cevir').hidden=!telefon;$('unity-canvas').focus();setTimeout(()=>$('cevir').hidden=true,9000)}
+$('oyna').onclick=async()=>{basildi=istendi=true;if(telefon&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});if(motor)ac();else{$('oyna').disabled=true;$('oyna').textContent='Yükleniyor';yukle()}};
+document.addEventListener('gesturestart',e=>e.preventDefault());$('oyun').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});$('oyun').addEventListener('contextmenu',e=>e.preventDefault());
+if(!gl){$('oyna').disabled=true;$('not').textContent='Bu tarayıcı oyunu çalıştıramıyor. Güncel bir Safari veya Chrome ile dene.'}
+else if(telefon){$('not').textContent=(ios?'iPhone ve iPad':'Android')+' sürümü seçildi. Kulaklıkla oyna.';$('tus').textContent='Sol tarafı sürükle, yürü. Sağdaki düğmelerle bak, koş ve feneri aç.';yukle()}
+else if(mac){$('mac').hidden=false;$('macnot').hidden=false;$('oyna').classList.remove('ana');$('oyna').textContent='Tarayıcıda oyna';$('not').textContent='Mac sürümü daha ayrıntılı grafiklerle çalışır. Apple işlemcili Mac (M1 ve sonrası) ister, 220 MB.';$('tus').textContent='W A S D yürü, Shift koş, E kullan, F fener, Esc menü.'}
+else{$('not').textContent='Tarayıcı sürümü seçildi.';$('tus').textContent='W A S D yürü, Shift koş, E kullan, F fener, Esc menü.'}
+if(/[?&]bolum=/.test(location.search)&&!telefon){istendi=true;yukle()}
+</script></body></html>
