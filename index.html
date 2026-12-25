@@ -33,7 +33,7 @@ details{max-width:36em;color:var(--sol);font-size:15px}summary{cursor:pointer;co
 <div id="oyun" hidden><canvas id="unity-canvas" tabindex="-1"></canvas><div id="cevir" hidden>Telefonu yan çevirirsen daha rahat oynarsın.</div></div>
 <script>
 const $=i=>document.getElementById(i),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),telefon=ios||android,mac=!telefon&&/Macintosh/.test(ua);
-const V='2',B='oyun/Build/web';let motor=null,yuk=null,istendi=false;
+const V='3',B='oyun/Build/web';let motor=null,yuk=null,istendi=false;
 const gl=!!document.createElement('canvas').getContext('webgl2');
 function yukle(){ if(yuk)return yuk; $('durum').hidden=false; $('yazi').textContent='Oyun yükleniyor…';
   yuk=new Promise((ok,ret)=>{const s=document.createElement('script');s.src=B+'.loader.js?'+V;s.onload=ok;s.onerror=()=>ret(new Error('bağlantı kurulamadı'));document.head.append(s)}).then(()=>{ $('oyun').hidden=false; $('oyun').style.visibility='hidden';
